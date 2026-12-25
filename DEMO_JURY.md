@@ -8,6 +8,18 @@
 
 Le [CSV des quatre AVI](data/demo_jury/annotations.csv) reste en `todo` jusqu’à la saisie des annotations humaines. Le rappel et le taux de fausses alertes restent indéterminés pour ces vidéos. [Résultats archivés](reports/dmd_cv/pfa_cloture.md)
 
+Le [contrôle du pack](reports/dmd_cv/pack_jury_check.md) consigne les tailles et empreintes des six fichiers.
+
+## Évaluation après annotation humaine
+
+Saisir une ligne `closed` par fermeture repérée sur toute la vidéo, y compris les fermetures de moins d’une seconde. Utiliser le point décimal, renseigner la durée exacte `end_s - start_s`, puis saisir `ge_1s=1` si cette durée atteint une seconde, sinon `0`. Une vidéo examinée sans fermeture peut être déclarée sur une ligne `none`, avec les champs temporels vides. Passer les lignes en `done` après la revue complète de chaque vidéo.
+
+```powershell
+.\.venv\Scripts\python.exe -B -X utf8 scripts/eval_demo_jury.py
+```
+
+Le script compte une détection par fermeture lorsque le début d’une alerte tombe dans son intervalle, début inclus et fin exclue. Les alertes supplémentaires ou hors intervalle sont comptées comme fausses alertes. Le taux horaire est extrapolé à partir de la durée entière de chaque vidéo. Le rappel porte uniquement sur les fermetures d’au moins une seconde. Il est indéfini si une vidéo ne contient aucune fermeture de cette durée.
+
 ## Windows 11 · inférence CPU sur un poste de 8 Go
 
 Depuis la racine du projet, avec Python 3.11. Sur une installation neuve, préparer l’environnement CPU.
