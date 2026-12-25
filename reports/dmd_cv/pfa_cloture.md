@@ -37,6 +37,27 @@ Rejeu des prédictions de test archivées à 3 FPS, avec 0,60 s de temporisation
 
 Le seuil 0,70 a été choisi après examen des erreurs du sujet 1. Le gain reste exploratoire et demande une confirmation sur de nouveaux conducteurs. L’API conserve 0,50 par défaut. Pour un essai explicite, utiliser `predict_video_or_frames(video, threshold=0.70)`. Ce paramètre fixe le seuil de décision. Le checkpoint, la cadence et la temporisation restent ceux sélectionnés par le chargeur.
 
+## Validation continue hors DMD (4 AVI historiques)
+
+Les quatre vidéos proviennent du pipeline historique du PFA. Les mentions 2H/2F désignent deux vidéos d’un homme et deux d’une femme, chacun avec et sans lunettes. Ces prises existaient déjà avant la démo. L’identité des personnes entre ce corpus et DMD reste invérifiable.
+
+Le [rejeu continu des AVI](demo_videos_brutes.json) utilise le checkpoint du pli 1 sur RTX A3000, à 3 FPS avec une temporisation de 0,60 s. Une alerte correspond à l’entrée dans un niveau positif. Une montée de niveau pendant le même épisode compte une seule fois.
+
+| Vidéo | Seuil | Attendues | Déclenchées | Manquées | Entrées TRACKING_LOST | Latence médiane / p95 (ms) |
+|---|---:|---:|---:|---:|---:|---:|
+| Homme avec lunettes | 0,50 | ND | 0 | ND | 0 | 63,0 / 86,2 |
+| Homme avec lunettes | 0,70 | ND | 0 | ND | 0 | 62,4 / 87,8 |
+| Homme sans lunettes | 0,50 | ND | 2 | ND | 0 | 59,7 / 89,0 |
+| Homme sans lunettes | 0,70 | ND | 2 | ND | 0 | 80,0 / 97,6 |
+| Femme avec lunettes | 0,50 | ND | 2 | ND | 0 | 81,7 / 111,3 |
+| Femme avec lunettes | 0,70 | ND | 2 | ND | 0 | 82,3 / 105,5 |
+| Femme sans lunettes | 0,50 | ND | 0 | ND | 0 | 75,5 / 100,4 |
+| Femme sans lunettes | 0,70 | ND | 0 | ND | 0 | 63,2 / 92,4 |
+
+**ND signifie « indéterminé — annotations.csv absent » lors du rejeu.** Le [modèle CSV](../../data/demo_jury/annotations.csv) contient désormais quatre lignes `todo` sans bornes temporelles. Les alertes attendues et manquées, le rappel des fermetures ≥ 1 s et les fausses alertes par heure restent indéterminés jusqu’à l’annotation humaine.
+
+Les deux seuils produisent **quatre alertes chacun**. Chez l’homme sans lunettes, la deuxième se déclenche à 59,33 s et atteint N3 au seuil 0,50. Au seuil 0,70, elle arrive à 61,33 s et atteint N1. Les latences mesurent le traitement par sortie après démarrage, décodage et MediaPipe inclus. Le délai caméra–alerte reste à mesurer en direct.
+
 ## Limites
 
-Le sujet 1 est le seul porteur de lunettes. Son identité et l’effet des lunettes restent confondus. À 3 FPS, la grille manque 4 des 63 fermetures annotées avant classification. Les alertes restent à évaluer en vidéo continue.
+Dans DMD, le sujet 1 est le seul porteur de lunettes. Son identité et l’effet des lunettes restent confondus. À 3 FPS, la grille manque 4 des 63 fermetures annotées du test P1 avant classification. La validation continue sur de nouvelles captures annotées reste à réaliser.

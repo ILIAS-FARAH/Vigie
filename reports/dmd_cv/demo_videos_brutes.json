@@ -1,0 +1,274 @@
+{
+  "source_archive": "reports/dmd_cv/20261225T124004432296Z.zip",
+  "archive_sha256": "4c42f119743a6d71b1a18a2cf1ae21b0778cc6c58ad20de678a487f1b772d3a8",
+  "checkpoint": "subject_1/best.pt",
+  "checkpoint_sha256": "0df3bd5b3ae1291c7497c9834ecfdc668762076845a92c11d19f002b2f01df24",
+  "device": "cuda",
+  "gpu": "NVIDIA RTX A3000 12GB Laptop GPU",
+  "torch_version": "2.9.1+cu128",
+  "cuda_version": "12.8",
+  "cpu_fallback_reason": null,
+  "sampling_fps": 3,
+  "hold_s": 0.6,
+  "annotations_path": "data/demo_jury/annotations.csv",
+  "annotations_present": false,
+  "latency_definition": "Temps wall-clock par next() après la première sortie, décodage et MediaPipe inclus; aucune mesure caméra-alerte",
+  "alert_definition": "Un épisode par transition vers un niveau strictement positif; garde le plus haut niveau atteint",
+  "subject_1_reports_unmodified": true,
+  "raw_files_checked": 32,
+  "raw_files_sha256_unchanged": true,
+  "results": [
+    {
+      "video": "Sujet1_Homme_AvecLunettes.avi",
+      "threshold": 0.5,
+      "seconds": 85.865808,
+      "frames_sampled": 258,
+      "alert_episodes": 0,
+      "max_level_counts": {
+        "N1": 0,
+        "N2": 0,
+        "N3": 0
+      },
+      "alerts": [],
+      "all_alerts_per_hour": 0.0,
+      "false_alerts": null,
+      "false_alerts_per_hour": null,
+      "long_closures": null,
+      "long_closures_detected": null,
+      "recall_ge_1s": null,
+      "tracking_lost_entries": 0,
+      "tracking_recoveries": 0,
+      "tracking_lost_frames": 0,
+      "tracking_lost_start_s": [],
+      "tracking_recovery_s": [],
+      "median_ms": 63.023699971381575,
+      "p95_ms": 86.24478001147509,
+      "first_output_ms": 3195.177999965381
+    },
+    {
+      "video": "Sujet1_Homme_AvecLunettes.avi",
+      "threshold": 0.7,
+      "seconds": 85.865808,
+      "frames_sampled": 258,
+      "alert_episodes": 0,
+      "max_level_counts": {
+        "N1": 0,
+        "N2": 0,
+        "N3": 0
+      },
+      "alerts": [],
+      "all_alerts_per_hour": 0.0,
+      "false_alerts": null,
+      "false_alerts_per_hour": null,
+      "long_closures": null,
+      "long_closures_detected": null,
+      "recall_ge_1s": null,
+      "tracking_lost_entries": 0,
+      "tracking_recoveries": 0,
+      "tracking_lost_frames": 0,
+      "tracking_lost_start_s": [],
+      "tracking_recovery_s": [],
+      "median_ms": 62.42450000718236,
+      "p95_ms": 87.7833000035025,
+      "first_output_ms": 280.990400002338
+    },
+    {
+      "video": "Sujet1_Homme_SansLunettes.avi",
+      "threshold": 0.5,
+      "seconds": 72.99927,
+      "frames_sampled": 219,
+      "alert_episodes": 2,
+      "max_level_counts": {
+        "N1": 0,
+        "N2": 1,
+        "N3": 1
+      },
+      "alerts": [
+        {
+          "start_s": 46.99953,
+          "max_level": 2
+        },
+        {
+          "start_s": 59.332739999999994,
+          "max_level": 3
+        }
+      ],
+      "all_alerts_per_hour": 98.63112329753434,
+      "false_alerts": null,
+      "false_alerts_per_hour": null,
+      "long_closures": null,
+      "long_closures_detected": null,
+      "recall_ge_1s": null,
+      "tracking_lost_entries": 0,
+      "tracking_recoveries": 0,
+      "tracking_lost_frames": 0,
+      "tracking_lost_start_s": [],
+      "tracking_recovery_s": [],
+      "median_ms": 59.67179997242056,
+      "p95_ms": 88.99648000078736,
+      "first_output_ms": 235.0399999995716
+    },
+    {
+      "video": "Sujet1_Homme_SansLunettes.avi",
+      "threshold": 0.7,
+      "seconds": 72.99927,
+      "frames_sampled": 219,
+      "alert_episodes": 2,
+      "max_level_counts": {
+        "N1": 1,
+        "N2": 1,
+        "N3": 0
+      },
+      "alerts": [
+        {
+          "start_s": 46.99953,
+          "max_level": 2
+        },
+        {
+          "start_s": 61.332719999999995,
+          "max_level": 1
+        }
+      ],
+      "all_alerts_per_hour": 98.63112329753434,
+      "false_alerts": null,
+      "false_alerts_per_hour": null,
+      "long_closures": null,
+      "long_closures_detected": null,
+      "recall_ge_1s": null,
+      "tracking_lost_entries": 0,
+      "tracking_recoveries": 0,
+      "tracking_lost_frames": 0,
+      "tracking_lost_start_s": [],
+      "tracking_recovery_s": [],
+      "median_ms": 80.04739999887533,
+      "p95_ms": 97.58023499452975,
+      "first_output_ms": 227.90429997257888
+    },
+    {
+      "video": "Sujet2_Femme_AvecLunettes.avi",
+      "threshold": 0.5,
+      "seconds": 101.89898099999999,
+      "frames_sampled": 306,
+      "alert_episodes": 2,
+      "max_level_counts": {
+        "N1": 2,
+        "N2": 0,
+        "N3": 0
+      },
+      "alerts": [
+        {
+          "start_s": 17.33316,
+          "max_level": 1
+        },
+        {
+          "start_s": 43.332899999999995,
+          "max_level": 1
+        }
+      ],
+      "all_alerts_per_hour": 70.65821394229644,
+      "false_alerts": null,
+      "false_alerts_per_hour": null,
+      "long_closures": null,
+      "long_closures_detected": null,
+      "recall_ge_1s": null,
+      "tracking_lost_entries": 0,
+      "tracking_recoveries": 0,
+      "tracking_lost_frames": 0,
+      "tracking_lost_start_s": [],
+      "tracking_recovery_s": [],
+      "median_ms": 81.69149997411296,
+      "p95_ms": 111.34627999272197,
+      "first_output_ms": 272.6658000028692
+    },
+    {
+      "video": "Sujet2_Femme_AvecLunettes.avi",
+      "threshold": 0.7,
+      "seconds": 101.89898099999999,
+      "frames_sampled": 306,
+      "alert_episodes": 2,
+      "max_level_counts": {
+        "N1": 2,
+        "N2": 0,
+        "N3": 0
+      },
+      "alerts": [
+        {
+          "start_s": 17.33316,
+          "max_level": 1
+        },
+        {
+          "start_s": 43.332899999999995,
+          "max_level": 1
+        }
+      ],
+      "all_alerts_per_hour": 70.65821394229644,
+      "false_alerts": null,
+      "false_alerts_per_hour": null,
+      "long_closures": null,
+      "long_closures_detected": null,
+      "recall_ge_1s": null,
+      "tracking_lost_entries": 0,
+      "tracking_recoveries": 0,
+      "tracking_lost_frames": 0,
+      "tracking_lost_start_s": [],
+      "tracking_recovery_s": [],
+      "median_ms": 82.29879999998957,
+      "p95_ms": 105.53147996542975,
+      "first_output_ms": 286.66209999937564
+    },
+    {
+      "video": "Sujet2_Femme_SansLunettes.avi",
+      "threshold": 0.5,
+      "seconds": 91.365753,
+      "frames_sampled": 275,
+      "alert_episodes": 0,
+      "max_level_counts": {
+        "N1": 0,
+        "N2": 0,
+        "N3": 0
+      },
+      "alerts": [],
+      "all_alerts_per_hour": 0.0,
+      "false_alerts": null,
+      "false_alerts_per_hour": null,
+      "long_closures": null,
+      "long_closures_detected": null,
+      "recall_ge_1s": null,
+      "tracking_lost_entries": 0,
+      "tracking_recoveries": 0,
+      "tracking_lost_frames": 0,
+      "tracking_lost_start_s": [],
+      "tracking_recovery_s": [],
+      "median_ms": 75.52064998890273,
+      "p95_ms": 100.4034049983602,
+      "first_output_ms": 213.83960003731772
+    },
+    {
+      "video": "Sujet2_Femme_SansLunettes.avi",
+      "threshold": 0.7,
+      "seconds": 91.365753,
+      "frames_sampled": 275,
+      "alert_episodes": 0,
+      "max_level_counts": {
+        "N1": 0,
+        "N2": 0,
+        "N3": 0
+      },
+      "alerts": [],
+      "all_alerts_per_hour": 0.0,
+      "false_alerts": null,
+      "false_alerts_per_hour": null,
+      "long_closures": null,
+      "long_closures_detected": null,
+      "recall_ge_1s": null,
+      "tracking_lost_entries": 0,
+      "tracking_recoveries": 0,
+      "tracking_lost_frames": 0,
+      "tracking_lost_start_s": [],
+      "tracking_recovery_s": [],
+      "median_ms": 63.15940001513809,
+      "p95_ms": 92.43387498136143,
+      "first_output_ms": 183.73930000234395
+    }
+  ]
+}
