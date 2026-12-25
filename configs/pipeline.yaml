@@ -1,0 +1,25 @@
+seed: 42
+subjects: [1, 5, 6, 7, 9, 10, 13]
+splits:
+  train: [5, 6, 10, 13]
+  val: [7]
+  test: [1, 9]
+classes: [eyes_state/open, eyes_state/close]
+sampling:
+  fps: 3
+  crop: eyes  # eyes, face ou none
+  size: [96, 40]  # largeur, hauteur
+  landmark_model: models/face_landmarker.task
+  confidence: 0.5
+training:
+  batch_size: 32
+  epochs: 16
+  lr: 0.001
+  cpu_threads: 2
+  smoke_per_subject: 96
+  smoke_epochs: 2
+  mlflow: true
+cv:
+  thresholds: [0.5, 0.65, 0.8, 0.9]
+  holds_s: [0.6, 0.8, 1.0]
+  fps: [3, 1.5, 1]

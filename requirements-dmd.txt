@@ -1,0 +1,8 @@
+# Installer torch CPU séparément sous Windows. Colab fournit déjà torch.
+numpy>=1.26,<3
+PyYAML>=6,<7
+scikit-learn>=1.4,<2
+matplotlib>=3.8,<4
+opencv-contrib-python>=4.10,<6
+mediapipe>=0.10.20,<2
+# Facultatif : mlflow>=3,<4. Les journaux JSON restent actifs.

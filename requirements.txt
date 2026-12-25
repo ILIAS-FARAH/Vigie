@@ -1,0 +1,14 @@
+# PFA - Detection de la somnolence du conducteur
+# Environnement teste : Python 3.11 / Windows 10-11 / CPU uniquement
+#
+# opencv-contrib-python fournit le module cv2 et est requis par MediaPipe.
+# Il remplace opencv-python (ne pas installer les deux dans le meme venv).
+mediapipe>=1.3.0,<2
+opencv-contrib-python>=5.0,<6
+numpy>=2.0,<3
+matplotlib>=3.10,<4
+pandas>=2.0,<4
+scikit-learn>=1.3,<2
+joblib>=1.3,<2
+reportlab>=4,<6
+imageio-ffmpeg>=0.5,<1

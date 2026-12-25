@@ -1,0 +1,210 @@
+[
+  {
+    "epoch": 1,
+    "train_loss": 0.40534536702900154,
+    "validation": {
+      "overall": {
+        "samples": 96,
+        "errors": 84,
+        "f1_macro": 0.1111111111111111,
+        "confusion": [
+          [
+            0,
+            84
+          ],
+          [
+            0,
+            12
+          ]
+        ],
+        "roc_auc": 0.8184523809523809,
+        "average_precision": 0.7733865972996408,
+        "per_class": {
+          "eyes_state/open": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 84
+          },
+          "eyes_state/close": {
+            "precision": 0.125,
+            "recall": 1.0,
+            "f1": 0.2222222222222222,
+            "support": 12
+          }
+        }
+      },
+      "subject_id": {
+        "7": {
+          "samples": 96,
+          "errors": 84,
+          "f1_macro": 0.1111111111111111,
+          "confusion": [
+            [
+              0,
+              84
+            ],
+            [
+              0,
+              12
+            ]
+          ],
+          "roc_auc": 0.8184523809523809,
+          "average_precision": 0.7733865972996408,
+          "per_class": {
+            "eyes_state/open": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 84
+            },
+            "eyes_state/close": {
+              "precision": 0.125,
+              "recall": 1.0,
+              "f1": 0.2222222222222222,
+              "support": 12
+            }
+          }
+        }
+      },
+      "glasses": {
+        "True": null,
+        "False": {
+          "samples": 96,
+          "errors": 84,
+          "f1_macro": 0.1111111111111111,
+          "confusion": [
+            [
+              0,
+              84
+            ],
+            [
+              0,
+              12
+            ]
+          ],
+          "roc_auc": 0.8184523809523809,
+          "average_precision": 0.7733865972996408,
+          "per_class": {
+            "eyes_state/open": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 84
+            },
+            "eyes_state/close": {
+              "precision": 0.125,
+              "recall": 1.0,
+              "f1": 0.2222222222222222,
+              "support": 12
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "epoch": 2,
+    "train_loss": 0.17836299119706994,
+    "validation": {
+      "overall": {
+        "samples": 96,
+        "errors": 84,
+        "f1_macro": 0.1111111111111111,
+        "confusion": [
+          [
+            0,
+            84
+          ],
+          [
+            0,
+            12
+          ]
+        ],
+        "roc_auc": 0.9315476190476191,
+        "average_precision": 0.8641822136445791,
+        "per_class": {
+          "eyes_state/open": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 84
+          },
+          "eyes_state/close": {
+            "precision": 0.125,
+            "recall": 1.0,
+            "f1": 0.2222222222222222,
+            "support": 12
+          }
+        }
+      },
+      "subject_id": {
+        "7": {
+          "samples": 96,
+          "errors": 84,
+          "f1_macro": 0.1111111111111111,
+          "confusion": [
+            [
+              0,
+              84
+            ],
+            [
+              0,
+              12
+            ]
+          ],
+          "roc_auc": 0.9315476190476191,
+          "average_precision": 0.8641822136445791,
+          "per_class": {
+            "eyes_state/open": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 84
+            },
+            "eyes_state/close": {
+              "precision": 0.125,
+              "recall": 1.0,
+              "f1": 0.2222222222222222,
+              "support": 12
+            }
+          }
+        }
+      },
+      "glasses": {
+        "True": null,
+        "False": {
+          "samples": 96,
+          "errors": 84,
+          "f1_macro": 0.1111111111111111,
+          "confusion": [
+            [
+              0,
+              84
+            ],
+            [
+              0,
+              12
+            ]
+          ],
+          "roc_auc": 0.9315476190476191,
+          "average_precision": 0.8641822136445791,
+          "per_class": {
+            "eyes_state/open": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 84
+            },
+            "eyes_state/close": {
+              "precision": 0.125,
+              "recall": 1.0,
+              "f1": 0.2222222222222222,
+              "support": 12
+            }
+          }
+        }
+      }
+    }
+  }
+]

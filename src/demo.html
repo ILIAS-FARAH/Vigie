@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigilance au volant · Analyse des séquences</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#153047;font:15px/1.45 "Segoe UI",sans-serif}
+main{max-width:1240px;margin:auto;padding:24px 4%}header,nav,.legend,.readings{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+small{font-weight:700;color:#00766f;letter-spacing:1.6px}h1{font-size:clamp(23px,3vw,34px);letter-spacing:-1px;margin:3px 0 16px}
+a{color:#066d70;text-underline-offset:4px}select,button{font:inherit;cursor:pointer;background:white;border:1px solid #beced7;color:inherit;padding:8px 12px;border-radius:7px}
+button:hover,button.active{background:#dff4ef;border-color:#00766f}section,aside{background:white;border-radius:12px;padding:18px;border:1px solid #dce6eb;min-width:0}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}video{display:block;width:100%;background:#10283d;border-radius:6px;aspect-ratio:4/3}
+nav{margin-bottom:16px}.legend{font-size:14px;color:#52667b}#events{overflow-y:auto;max-height:346px;display:grid;gap:5px;padding-right:4px}
+#events button{display:grid;grid-template-columns:1fr 2fr 1fr;text-align:left;font-size:14px;padding:8px 9px}
+#events span:last-child{text-align:right;font-variant-numeric:tabular-nums}h2{font-size:18px;margin:0}#status{font-weight:650;margin-top:12px}
+.readings{padding:12px 0 6px;color:#52667b;font-size:14px}.readings b{display:block;font-size:20px;color:#153047;font-variant-numeric:tabular-nums}
+.timeline{margin-top:16px}canvas{width:100%;height:142px;cursor:crosshair;display:block}footer{color:#52667b;margin:14px 0;font-size:13px}
+@media(max-width:770px){.grid{grid-template-columns:1fr}#events{max-height:190px}section,aside{padding:12px}.readings b{font-size:16px}}
+.compare{margin-top:14px;border-top:1px solid #dce6eb;padding-top:12px}
+.compare select{font-size:14px;padding:5px 9px}
+.compare strong{color:#00766f;font-size:20px}
+.compare .legend{margin-top:9px;gap:6px}
+#focus{background:#006d69;color:white;border:0;font-weight:600;padding:7px 10px}
+</style>
+<main><header><div><small>VISION PAR ORDINATEUR &nbsp; / &nbsp; PFA</small><h1>Vigilance au volant</h1></div>
+<nav><a href="../output/pdf/Evaluation_somnolence.pdf">Rapport PDF</a><select id="choice" aria-label="Séquence"></select></nav></header>
+<div class="grid"><section><video controls muted playsinline preload="auto"></video>
+<div id="status" aria-live="off"></div><div class="readings"></div>
+<div class="compare"><div class="legend"><b>Test sur sujet exclu</b><select id="display" aria-label="Sortie du modèle"><option value="0">Modèle brut</option><option value="2">Avec lissage</option></select></div>
+<div class="legend">Avant <strong id="old"></strong> Après <strong id="new"></strong>
+<button id="focus">Revoir un N2</button></div></div></section>
+<aside><nav><h2>Épisodes détectés</h2><select id="filter" aria-label="Filtrer les épisodes"></select></nav>
+<div id="events"></div><p class="legend">Sélectionnez un épisode pour revoir la seconde qui précède son début.</p></aside></div>
+<section class="timeline"><div class="legend"><h2>Ouverture des yeux</h2><b style="color:#007c79">EAR</b><b style="color:#8a4917" id="limit"></b><span>Cliquez sur la courbe pour vous déplacer.</span></div>
+<canvas aria-label="EAR, seuil personnel, puis niveaux d’alerte dans le temps"></canvas>
+<div class="legend"><span>Alertes du moteur de règles</span><span>Gris · aucune &nbsp; / &nbsp; Jaune · N1 &nbsp; / &nbsp; Orange · N2 &nbsp; / &nbsp; Rouge · N3</span></div></section>
+<section class="timeline" id="comparative"><div class="legend"><h2>Comparaison avant et après</h2><a href="comparaison_n2/avant_apres.csv">Métriques CSV</a></div>
+<p class="legend">Les prédictions sont calculées sans entraîner le modèle sur la personne affichée. Les niveaux de référence sont générés par les règles du prototype.</p>
+<a href="07_matrices_n2.png"><img style="width:100%" src="07_matrices_n2.png" alt="Matrices de confusion avant et après, sortie brute"></a></section>
+<footer>Prototype expérimental. Les événements sont calculés automatiquement. Le taux sur 30 s exclut les interruptions du suivi. &nbsp; <a href="synthese.csv">Synthèse CSV</a> &nbsp; <a href="validation.csv">Validation par sujet</a></footer>
+</main>
+<script>
+const data=/*DATA*/, $=s=>document.querySelector(s), video=$('video'), choice=$('#choice'), filter=$('#filter'), canvas=$('canvas'),ctx=canvas.getContext('2d')
+const kinds={all:"Tous",longue:"Fermetures ≥ 1 s",lent:"Clignements lents",clignement:"Clignements",baillement:"Bâillements",hochement:"Hochements"}
+const names={longue:"Fermeture longue",lent:"Clignement lent",clignement:"Clignement",baillement:"Bâillement",hochement:"Hochement"}
+const fmt=(v,n=2)=>v==null?"—":v.toFixed(n).replace(".",",")
+let d
+data.forEach((v,i)=>choice.add(new Option(v.name,i)))
+Object.entries(kinds).forEach(([k,v])=>filter.add(new Option(v,k)))
+function list(){
+ const box=$('#events')
+ box.replaceChildren()
+ for(const e of d.events.filter(e=>filter.value==="all"||e.type===filter.value)){
+  const button=document.createElement('button')
+  for(const value of [fmt(e.debut_s)+" s",names[e.type],e.duree_ms+" ms"]){
+   const span=document.createElement('span')
+   span.textContent=value
+   button.appendChild(span)
+  }
+  button.onclick=()=>{box.querySelector('.active')?.classList.remove('active');button.className='active';video.currentTime=Math.max(0,e.debut_s-1);video.play().catch(()=>{})}
+  box.appendChild(button)
+ }
+ if(!box.childElementCount)box.textContent="Aucun épisode de cette catégorie."
+ box.scrollTop=0
+}
+function update(){
+ const t=video.currentTime, rows=d.rows
+ let lo=0,hi=rows.length
+ while(lo<hi){let m=(lo+hi)>>1;if(rows[m][0]<=t)lo=m+1;else hi=m}
+ const r=rows[lo-1]||[]
+ $('#status').textContent=fmt(t)+" s   ·   "+(r.length?"N"+r[4]+"   ·   "+r[6]:"Calibration personnelle")
+ const offset=7+Number($('#display').value)
+ $('#old').textContent=r[offset]==null?"—":"N"+r[offset]
+ $('#new').textContent=r[offset+1]==null?"—":"N"+r[offset+1]
+ const vals=[["EAR",fmt(r[1],3)],["MAR",fmt(r[2])],["Baisse de tête",r[3]==null?"—":fmt(r[3],1)+"°"],["Sous le seuil · 30 s",r[5]==null?"—":fmt(r[5]*100,1)+" %"]]
+ $('.readings').innerHTML=vals.map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')
+ const w=canvas.clientWidth,scale=devicePixelRatio||1
+ canvas.width=w*scale;canvas.height=142*scale;ctx.scale(scale,scale)
+ const x=s=>s*w/d.seconds,y=e=>99-Math.min(e,.5)*180
+ ctx.font="12px Segoe UI";ctx.fillStyle="#52667b"
+ for(let i=0;i<d.seconds-2;i+=w>650?10:20){ctx.fillText(i+' s',x(i),139);ctx.fillRect(x(i),118,1,5)}
+ ctx.fillStyle='#f2f6f8';ctx.fillRect(0,4,w,94)
+ ctx.strokeStyle='#ad6321';ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(0,y(d.threshold));ctx.lineTo(w,y(d.threshold));ctx.stroke()
+ ctx.setLineDash([]);ctx.strokeStyle='#007c79';ctx.lineWidth=1.5;ctx.beginPath()
+ let gap=true
+ for(const row of rows){
+  const a=x(row[0])
+  if(row[1]==null){gap=true;continue}
+  ctx.fillStyle=['#cedae2','#efc74c','#ed8433','#c43a3c'][row[4]]
+  ctx.fillRect(a,103,Math.max(1,w/rows.length+0.4),12)
+  if(gap)ctx.moveTo(a,y(row[1]));else ctx.lineTo(a,y(row[1]))
+  gap=false
+ }
+ ctx.stroke();ctx.fillStyle="#122c45";ctx.fillRect(x(t),1,2,120)
+}
+function select(){
+ d=data[choice.value];video.src=d.src
+ $('#limit').textContent='Seuil personnel  '+fmt(d.threshold,3)
+ list();update()
+}
+canvas.onclick=e=>{video.currentTime=e.offsetX/canvas.clientWidth*d.seconds;update()}
+$('#display').onchange=update
+const example=data.findIndex(clip=>clip.rows.some(r=>r[4]===2 && r[10]===2))
+$('#focus').hidden=example<0
+$('#comparative').hidden=!data.some(clip=>clip.rows.some(r=>r[7]!=null && r[7]!==r[8]))
+$('#focus').onclick=()=>{
+ choice.value=String(example)
+ filter.value="all"
+ select()
+ const event=d.rows.find(r=>r[4]===2 && r[10]===2)
+ video.pause()
+ video.currentTime=event[0]+.005
+ update()
+}
+choice.onchange=select;filter.onchange=list;video.ontimeupdate=update;window.onresize=update
+video.onerror=()=>{$('#status').textContent="Vidéo indisponible. Régénérez la démonstration avec python demo.py."}
+select()
+</script></html>

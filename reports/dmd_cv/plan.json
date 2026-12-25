@@ -1,0 +1,177 @@
+{
+  "status": "Protocole préparé, métriques après exécution CUDA",
+  "settings": {
+    "thresholds": [
+      0.5,
+      0.65,
+      0.8,
+      0.9
+    ],
+    "holds_s": [
+      0.6,
+      0.8,
+      1.0
+    ],
+    "fps": [
+      3,
+      1.5,
+      1
+    ]
+  },
+  "folds": [
+    {
+      "subjects": {
+        "test": [
+          1
+        ],
+        "val": [
+          5
+        ],
+        "train": [
+          6,
+          7,
+          9,
+          10,
+          13
+        ]
+      },
+      "images": {
+        "test": 429,
+        "val": 369,
+        "train": 2487
+      }
+    },
+    {
+      "subjects": {
+        "test": [
+          5
+        ],
+        "val": [
+          6
+        ],
+        "train": [
+          1,
+          7,
+          9,
+          10,
+          13
+        ]
+      },
+      "images": {
+        "test": 369,
+        "val": 412,
+        "train": 2504
+      }
+    },
+    {
+      "subjects": {
+        "test": [
+          6
+        ],
+        "val": [
+          7
+        ],
+        "train": [
+          1,
+          5,
+          9,
+          10,
+          13
+        ]
+      },
+      "images": {
+        "test": 412,
+        "val": 373,
+        "train": 2500
+      }
+    },
+    {
+      "subjects": {
+        "test": [
+          7
+        ],
+        "val": [
+          9
+        ],
+        "train": [
+          1,
+          5,
+          6,
+          10,
+          13
+        ]
+      },
+      "images": {
+        "test": 373,
+        "val": 410,
+        "train": 2502
+      }
+    },
+    {
+      "subjects": {
+        "test": [
+          9
+        ],
+        "val": [
+          10
+        ],
+        "train": [
+          1,
+          5,
+          6,
+          7,
+          13
+        ]
+      },
+      "images": {
+        "test": 410,
+        "val": 869,
+        "train": 2006
+      }
+    },
+    {
+      "subjects": {
+        "test": [
+          10
+        ],
+        "val": [
+          13
+        ],
+        "train": [
+          1,
+          5,
+          6,
+          7,
+          9
+        ]
+      },
+      "images": {
+        "test": 869,
+        "val": 423,
+        "train": 1993
+      }
+    },
+    {
+      "subjects": {
+        "test": [
+          13
+        ],
+        "val": [
+          1
+        ],
+        "train": [
+          5,
+          6,
+          7,
+          9,
+          10
+        ]
+      },
+      "images": {
+        "test": 423,
+        "val": 429,
+        "train": 2433
+      }
+    }
+  ]
+}

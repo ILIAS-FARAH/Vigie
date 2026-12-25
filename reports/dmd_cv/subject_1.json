@@ -1,0 +1,46 @@
+{
+  "archive": "20261225T124004432296Z.zip",
+  "checkpoint": "subject_1/best.pt",
+  "fold_sha256": "0df3bd5b3ae1291c7497c9834ecfdc668762076845a92c11d19f002b2f01df24",
+  "dataset": "4fba9e05ea9345b2a124eb062debdaeef14d1e2cbedf0d854b4a3f86ebfebe83",
+  "torch": "2.9.1+cu128",
+  "cuda": "12.8",
+  "before": {
+    "false_alerts": 7,
+    "false_per_hour": 136.85255474452555,
+    "recall_pct": 100.0
+  },
+  "after": {
+    "false_alerts": 7,
+    "false_per_hour": 136.85255474452555,
+    "recall_pct": 100.0
+  },
+  "delta": {
+    "false_alerts": 0,
+    "false_per_hour": 0.0,
+    "recall_pct": 0.0
+  },
+  "validation_selected": {
+    "threshold": 0.5,
+    "hold_s": 0.6,
+    "fps": 3,
+    "false_alerts": 0,
+    "false_per_hour": 0.0,
+    "overall": {
+      "n": 30,
+      "covered": 29,
+      "coverage": 0.9666666666666667,
+      "hits": 8,
+      "recall": 0.26666666666666666,
+      "p95_s": 0.895497311827957
+    },
+    "long": {
+      "n": 4,
+      "covered": 4,
+      "coverage": 1.0,
+      "hits": 4,
+      "recall": 1.0,
+      "p95_s": 0.8971774193548386
+    }
+  }
+}

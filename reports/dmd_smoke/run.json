@@ -1,0 +1,68 @@
+{
+  "params": {
+    "mode": "smoke",
+    "seed": 42,
+    "device": "cpu",
+    "epochs": 2,
+    "batch": 32,
+    "lr": 0.001,
+    "torch_version": "2.9.1+cpu",
+    "dataset": "4fba9e05ea9345b2a124eb062debdaeef14d1e2cbedf0d854b4a3f86ebfebe83",
+    "train_size": 384,
+    "val_size": 96,
+    "train_counts": {
+      "eyes_state/open": 336,
+      "eyes_state/close": 48
+    }
+  },
+  "config": {
+    "seed": 42,
+    "subjects": [
+      1,
+      5,
+      6,
+      7,
+      9,
+      10,
+      13
+    ],
+    "splits": {
+      "train": [
+        5,
+        6,
+        10,
+        13
+      ],
+      "val": [
+        7
+      ],
+      "test": [
+        1,
+        9
+      ]
+    },
+    "classes": [
+      "eyes_state/open",
+      "eyes_state/close"
+    ],
+    "sampling": {
+      "fps": 3,
+      "crop": "eyes",
+      "size": [
+        96,
+        40
+      ],
+      "landmark_model": "models/face_landmarker.task",
+      "confidence": 0.5
+    },
+    "training": {
+      "batch_size": 32,
+      "epochs": 16,
+      "lr": 0.001,
+      "cpu_threads": 2,
+      "smoke_per_subject": 96,
+      "smoke_epochs": 2,
+      "mlflow": true
+    }
+  }
+}
