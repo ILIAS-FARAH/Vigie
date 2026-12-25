@@ -1,6 +1,7 @@
 """Lecture sans extraction du dernier export P2, par conducteur externe."""
 import hashlib
 import json
+from functools import lru_cache
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -37,10 +38,9 @@ def check_run(z: ZipFile, prefix: str, cfg: dict, fold: dict) -> dict:
     return params
 
 
-def load_alerts(root: Path = ROOT, subject: int = 1) -> tuple[dict, bytes | None, dict | None]:
-    path = max(root.glob("*.zip"), default=None)
-    if path is None:
-        return P1.copy(), None, None
+@lru_cache(maxsize=4)
+def _verified_hashes(path: Path, version: tuple[int, ...]) -> dict[str, str]:
+    """Vérifie les entrées une fois par version du fichier dans ce processus."""
     with ZipFile(path) as z:
         names = z.namelist()
         if len(names) != len(set(names)) or "sha256.json" not in names:
@@ -51,6 +51,18 @@ def load_alerts(root: Path = ROOT, subject: int = 1) -> tuple[dict, bytes | None
         for name, digest in hashes.items():
             if hashlib.sha256(z.read(name)).hexdigest() != digest:
                 raise ValueError(f"SHA-256 incorrect : {name}")
+    return hashes
+
+
+def load_alerts(root: Path = ROOT, subject: int = 1, *, write_reports: bool = False
+                ) -> tuple[dict, bytes | None, dict | None]:
+    path = max(root.glob("*.zip"), default=None)
+    if path is None:
+        return P1.copy(), None, None
+    stat = path.stat()
+    hashes = _verified_hashes(path.resolve(), (stat.st_dev, stat.st_ino, stat.st_size,
+                                              stat.st_mtime_ns, stat.st_ctime_ns))
+    with ZipFile(path) as z:
         required = {"summary.md", "calibration.json", "protocol.json"}
         if not required <= hashes.keys() or not z.read("summary.md").decode("utf-8").strip():
             raise ValueError("Rapport Colab incomplet")
@@ -77,7 +89,7 @@ def load_alerts(root: Path = ROOT, subject: int = 1) -> tuple[dict, bytes | None
                 params["hold_s"] not in cfg["cv"]["holds_s"] or params["fps"] not in (1, 1.5, 3)
                 or not 0 < params["threshold"] < 1 or not 0 < params["hold_s"] <= 1):
             raise ValueError("Calibration invalide")
-        if subject == 1:
+        if subject == 1 and write_reports:
             comparison(root, path, fold, run, hashes[prefix+"best.pt"])
         if best["long"]["recall"] != 1:
             return dict(P1, source="P1_VALIDATION_FAILED"), None, fold
@@ -116,7 +128,11 @@ def comparison(root: Path, path: Path, fold: dict, run: dict, digest: str) -> No
 
 
 if __name__ == "__main__":
-    settings, _, fold = load_alerts()
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Inspecte les résultats du pli 1.")
+    parser.add_argument("--write-reports", action="store_true", help="Exporte subject_1.md et subject_1.json.")
+    settings, _, fold = load_alerts(write_reports=parser.parse_args().write_reports)
     print(settings)
     if fold is None:
         print("Sujet 1 : P1 historique 4 fausses alertes, rappel >= 1 s 100 %. P2 en attente.")

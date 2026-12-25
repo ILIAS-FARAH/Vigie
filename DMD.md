@@ -1,5 +1,7 @@
 # DMD s5 · Ouverture des yeux
 
+Le [kit de soutenance](DEMO_JURY.md) décrit les fichiers à fournir, l'inférence CPU et la reproduction sur GPU.
+
 Exécuter les commandes PowerShell depuis la racine du projet, avec Python 3.11.
 Les sorties DMD sont séparées du système historique d'alertes. Aucun script DMD
 ne réécrit les vidéos ou les annotations sources.

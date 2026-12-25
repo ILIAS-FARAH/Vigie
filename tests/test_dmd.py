@@ -94,7 +94,10 @@ class TestDmd(unittest.TestCase):
                         z.writestr(name, content)
                     z.writestr("sha256.json", json.dumps(hashes))
                 if valid:
-                    self.assertEqual(load_alerts(root)[0]["threshold"], .8)
+                    with patch("src.eval.artifacts.comparison", side_effect=PermissionError("lecture seule")):
+                        self.assertEqual(load_alerts(root)[0]["threshold"], .8)
+                    self.assertFalse(list(root.glob("subject_1.*")))
+                    self.assertEqual(load_alerts(root, write_reports=True)[0]["threshold"], .8)
                     self.assertTrue((root/"subject_1.md").is_file())
                     report = load(root/"subject_1.json")
                     self.assertEqual(report["checkpoint"], "subject_1/best.pt")
