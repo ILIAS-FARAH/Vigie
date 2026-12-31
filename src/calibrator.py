@@ -3,8 +3,7 @@
 Calibration automatique des 3 premieres secondes (R9).
 
 Objectif : mesurer l'EAR de reference et le pitch de reference propres au
-conducteur, puis fixer dynamiquement le seuil de fermeture des yeux a 78 %
-de l'EAR moyen observe (yeux ouverts, tete droite).
+conducteur, puis fixer le seuil de fermeture selon le profil de capture.
 
 Les clignements presents pendant la calibration sont ecartes par une moyenne
 elagiee (trimmed mean) afin que la reference ne soit pas artificellement
@@ -33,6 +32,7 @@ class CalibrationResult:
     start_ms: int
     end_ms: int
     used_fallback: bool = False
+    webcam: bool = False
 
     @property
     def duration_ms(self) -> int:
@@ -52,6 +52,7 @@ class AutoCalibrator:
     pitch_samples: list[float] = field(default_factory=list)
     yaw_samples: list[float] = field(default_factory=list)
     last_face_seen_ms: Optional[int] = None
+    webcam: bool = False
 
     # ------------------------------------------------------------------
     # Collecte
@@ -115,7 +116,8 @@ class AutoCalibrator:
             else config.CALIBRATION_YAW_FALLBACK
         )
 
-        threshold = ear_reference * config.EAR_CLOSED_RATIO
+        ratio = config.WEBCAM_EAR_CLOSED_RATIO if self.webcam else config.EAR_CLOSED_RATIO
+        threshold = ear_reference * ratio
         threshold = float(
             np.clip(threshold, config.EAR_THRESHOLD_MIN, config.EAR_THRESHOLD_MAX)
         )
@@ -130,6 +132,7 @@ class AutoCalibrator:
             start_ms=int(self.start_ms),
             end_ms=int(timestamp_ms),
             used_fallback=used_fallback,
+            webcam=self.webcam,
         )
         return self.result
 

@@ -67,9 +67,11 @@ class SoundManager:
 
     def _run(self) -> None:
         while not self._stop.is_set():
+            # Consommer le changement avant de lire le niveau pour eviter un double bip.
+            self._wake.clear()
             level = self._get_level()
             if level <= 0:
-                self._sleep(0.4)
+                self._wait(level, 0.4)
                 continue
 
             if level == 1:
@@ -374,7 +376,12 @@ class AlertManager:
         line_y += line_gap
 
         if output is not None:
-            eye_state = f"Yeux fermes: {output.eye_closed_ms/1000:.2f} s"
+            if not detected or not np.isfinite(ear):
+                eye_state = "Yeux : suivi indisponible"
+            elif output.eye_closed:
+                eye_state = f"Yeux fermes: {output.eye_closed_ms/1000:.2f} s"
+            else:
+                eye_state = "Yeux ouverts"
             self._put_text(
                 frame, eye_state, (x_text, line_y), font,
                 config.COLOR_L3 if output.eye_closed else config.COLOR_MUTED,

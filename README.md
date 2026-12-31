@@ -11,7 +11,37 @@ Le projet est conçu pour fonctionner **sans GPU**, sur un ordinateur portable s
 
 ## Démonstration et résultats
 
-Ouvrir [la démonstration locale](evaluation/index.html) dans Chrome ou Edge. Choisir une vidéo puis un épisode, ou cliquer sur la courbe EAR. Conserver le dossier `evaluation/videos` à côté de la page. La lecture fonctionne hors ligne. La vidéo est annotée avec les règles. Le bouton **Revoir un N2** positionne la vidéo sur une fenêtre de niveau 2. Le panneau affiche les deux prédictions hors sujet à cet instant, en sortie brute ou après lissage.
+Double-cliquer sur [lancer_dashboard.bat](lancer_dashboard.bat) pour ouvrir **Vigie** sur [127.0.0.1:8765](http://127.0.0.1:8765/). Le serveur utilise le Python de `.venv` lorsqu'il existe. Fermer la console ou taper Ctrl+C pour l'arrêter.
+
+- **Direct** · Démarrer la webcam, garder la tête droite et les yeux naturellement ouverts pendant la calibration. Le son s'active à la demande. L'onglet utilise les règles webcam, avec un seuil de 60 % de l'EAR de référence et un premier avertissement oculaire à 800 ms. **Arrêter** ouvre la relecture de la capture locale. Une recalibration conserve le temps écoulé depuis le début.
+- **Relecture** · Choisir une séquence puis cliquer sur une alerte ou sur la frise. **Revoir un N2** positionne le lecteur sur un cas de niveau 2. Le bouton d'annotations commute entre la vidéo source et la copie annotée. Les mesures et les événements proviennent du profil vidéo initial.
+- **Évaluation → Vidéos annotées** · Comparer les rappels et les fausses alertes en nombre ou par heure. Cliquer sur le nom d’une vidéo pour la revoir. Les autres vues conservent la comparaison des profils, les seuils DMD et les prédictions hors sujet du Random Forest.
+
+Valider au moins une catégorie en relecture pour activer **Rapport PDF de soutenance**. Le rapport regroupe les vidéos historiques validées dans le navigateur et les imports et captures disponibles dans cet onglet. Chaque geste est évalué sur les seules vidéos validées pour ce geste. Le rappel utilise le total des détections rapporté au total attendu, et les fausses alertes par heure utilisent le cumul des durées correspondantes. Les profils initial et webcam sont identifiés dans le détail. Les importations répétées d’un même fichier comptent comme des sessions distinctes.
+
+Le serveur local produit le PDF en mémoire à partir des noms, durées, profils et décomptes. En mode fichier hors ligne, choisir « Enregistrer au format PDF » dans la fenêtre d’impression.
+
+### Retrouver une session après redémarrage
+
+1. Après l’import ou l’arrêt de la webcam, cliquer sur **Sauvegarder** au-dessus du lecteur. Attendre la confirmation « Dans la bibliothèque » avant de fermer le serveur.
+2. Les annotations ajoutées, modifiées, supprimées ou validées ensuite sont enregistrées automatiquement pour cette session. Terminer la saisie d’un intervalle avant de fermer. En cas de conflit entre deux onglets, exporter les changements en CSV avant de recharger la version sur disque.
+3. Relancer `lancer_dashboard.bat` et ouvrir **Relecture → Bibliothèque**. Le lecteur retrouve la vidéo et les mesures sans nouvelle analyse. Les gestes validés alimentent les graphes et le PDF même avant de rouvrir la vidéo.
+
+Chaque dossier `data/vigie/<identifiant>/` contient le MP4 muet analysé, les mesures horodatées et le bilan automatique dans `session.json`, les annotations et leur statut dans `library.json`. Les métriques par geste sont recalculées à partir de ces données. Ce stockage local exclu de Git contient des images de visage. Pour déplacer la bibliothèque, copier le dossier complet après avoir fermé le serveur. Les sessions sans sauvegarde restent temporaires.
+
+Dans **Relecture**, utiliser **Importer une vidéo** pour analyser un MP4, MOV, AVI, MKV ou WebM local avec les règles webcam. Prévoir au départ au moins trois secondes de visage visible, yeux ouverts. Le lecteur des sessions et imports se met en pause à l’instant cliqué dans le journal. Le bouton œil active le zoom quand les yeux sont localisés, y compris sur les quatre séquences historiques. La première reconstruction avec `python demo.py` calcule leurs cadres par image dans `evaluation/videos/*.eyes.json`.
+
+**Relecture → Annoter** fonctionne pour les imports, captures et vidéos historiques.
+
+1. Choisir **Yeux**, **Bâillement** ou **Hochement** et parcourir la vidéo, idéalement avant de consulter les alertes. Marquer chaque fermeture jusqu’à la réouverture, chaque bâillement jusqu’à la fermeture de la bouche et chaque hochement de la descente au retour de la tête. Ajuster les bornes avec ±1 image et ajouter l’intervalle. Deux gestes différents peuvent se chevaucher.
+2. Cliquer sur un intervalle pour le revoir ou sur le crayon pour le corriger. Valider chaque catégorie après revue intégrale, même en l’absence de geste. Une correction annule uniquement la validation de la catégorie modifiée. Cliquer sur une ligne du tableau via le nom du geste pour retrouver ses fausses alertes horodatées.
+3. Exporter le **CSV** du geste sélectionné et les **Résultats JSON** des trois catégories séparément du ZIP automatique. Les annotations des séquences historiques restent dans le navigateur. Seul le CSV des yeux est destiné à `scripts/eval_demo_jury.py`. Aucun export ne remplace automatiquement le fichier de référence.
+
+Le tableau mesure les **alertes par motif**. Chaque nouvelle apparition d’un geste dans le motif N1–N3 compte une fois, y compris dans une alerte combinée. La mémoire du moteur peut regrouper plusieurs gestes rapprochés sous un même motif continu. Un intervalle humain explique au plus un début d’alerte du même type dans [début, fin[. Les autres débuts de ce type sont des fausses alertes, avec extrapolation horaire sur toute la vidéo. Le rappel porte sur les fermetures ≥ 1 s, tous les bâillements et tous les hochements. Une fermeture brève peut expliquer une alerte sans entrer dans le rappel. Le rappel est indéfini sans geste attendu. Ces scores sont distincts des résultats DMD.
+
+Le **ZIP** regroupe la vidéo, les mesures et alertes CSV, les graphiques PNG, les gestes automatiques et le bilan JSON. Le mode fichier hors ligne prend en charge les séquences historiques. Pour la bibliothèque, la capture et l’import, lancer le serveur avec les dépendances de `requirements.txt`.
+
+La [page hors ligne](evaluation/index.html) et son dossier `evaluation/videos` permettent aussi de présenter la relecture et les graphes sans démarrer le serveur. Pour reconstruire la page après modification des données ou des sources HTML, CSS et JS, exécuter `python demo.py` avec les sorties de l'évaluation, les mesures de `data/mesures` et les vidéos locales disponibles. Le comparatif DMD utilise le tableau de `reports/dmd_cv/pfa_cloture.md`.
 
 - [Rapport de huit pages](output/pdf/Evaluation_somnolence.pdf) avec les mesures des deux personnes, les exemples de clignement et de fermeture, les essais de robustesse, la validation et le choix de MediaPipe.
 - [Synthèse par vidéo](evaluation/synthese.csv), [épisodes horodatés](evaluation/episodes.csv), [chronologie](evaluation/chronologie.csv), [sensibilité](evaluation/sensibilite.csv) et [robustesse](evaluation/robustesse.csv).

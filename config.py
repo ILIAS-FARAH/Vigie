@@ -135,6 +135,11 @@ EAR_CLOSED_RATIO = 0.78  # seuil dynamique = 78 % de l'EAR moyen
 EAR_THRESHOLD_MIN = 0.10
 EAR_THRESHOLD_MAX = 0.35
 
+# Webcam baseline uniquement : tolerer les paupieres detendues et les clignements.
+WEBCAM_EAR_CLOSED_RATIO = 0.60
+WEBCAM_EYE_ALERT_MS = 800
+WEBCAM_RECOVERY_MS = 200
+
 # ---------------------------------------------------------------------------
 # Clignements / fermetures (R4)
 # ---------------------------------------------------------------------------

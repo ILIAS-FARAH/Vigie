@@ -30,6 +30,7 @@ sauvegarde_initiale/
 evaluation/
 output/
 data/mesures/
+data/vigie/
 data/dataset_features.csv
 
 sauvegarde_avant_n2/
@@ -41,3 +42,16 @@ reports/dmd_cv/[0-9]*/*
 !reports/dmd_cv/[0-9]*/summary.md
 mlruns/
 mlartifacts/
+
+# Documents exclus de la publication
+*.[pP][dD][fF]
+*.[dD][oO][cC]
+*.[dD][oO][cC][xXmM]
+*.[dD][oO][tT]
+*.[dD][oO][tT][xXmM]
+*.[rR][tT][fF]
+*.[oO][dD][tT]
+.env
+.env.*
+*.pem
+*.key

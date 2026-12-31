@@ -1,116 +1,161 @@
 <!doctype html>
-<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vigilance au volant · Analyse des séquences</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#153047;font:15px/1.45 "Segoe UI",sans-serif}
-main{max-width:1240px;margin:auto;padding:24px 4%}header,nav,.legend,.readings{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-small{font-weight:700;color:#00766f;letter-spacing:1.6px}h1{font-size:clamp(23px,3vw,34px);letter-spacing:-1px;margin:3px 0 16px}
-a{color:#066d70;text-underline-offset:4px}select,button{font:inherit;cursor:pointer;background:white;border:1px solid #beced7;color:inherit;padding:8px 12px;border-radius:7px}
-button:hover,button.active{background:#dff4ef;border-color:#00766f}section,aside{background:white;border-radius:12px;padding:18px;border:1px solid #dce6eb;min-width:0}
-.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}video{display:block;width:100%;background:#10283d;border-radius:6px;aspect-ratio:4/3}
-nav{margin-bottom:16px}.legend{font-size:14px;color:#52667b}#events{overflow-y:auto;max-height:346px;display:grid;gap:5px;padding-right:4px}
-#events button{display:grid;grid-template-columns:1fr 2fr 1fr;text-align:left;font-size:14px;padding:8px 9px}
-#events span:last-child{text-align:right;font-variant-numeric:tabular-nums}h2{font-size:18px;margin:0}#status{font-weight:650;margin-top:12px}
-.readings{padding:12px 0 6px;color:#52667b;font-size:14px}.readings b{display:block;font-size:20px;color:#153047;font-variant-numeric:tabular-nums}
-.timeline{margin-top:16px}canvas{width:100%;height:142px;cursor:crosshair;display:block}footer{color:#52667b;margin:14px 0;font-size:13px}
-@media(max-width:770px){.grid{grid-template-columns:1fr}#events{max-height:190px}section,aside{padding:12px}.readings b{font-size:16px}}
-.compare{margin-top:14px;border-top:1px solid #dce6eb;padding-top:12px}
-.compare select{font-size:14px;padding:5px 9px}
-.compare strong{color:#00766f;font-size:20px}
-.compare .legend{margin-top:9px;gap:6px}
-#focus{background:#006d69;color:white;border:0;font-weight:600;padding:7px 10px}
-</style>
-<main><header><div><small>VISION PAR ORDINATEUR &nbsp; / &nbsp; PFA</small><h1>Vigilance au volant</h1></div>
-<nav><a href="../output/pdf/Evaluation_somnolence.pdf">Rapport PDF</a><select id="choice" aria-label="Séquence"></select></nav></header>
-<div class="grid"><section><video controls muted playsinline preload="auto"></video>
-<div id="status" aria-live="off"></div><div class="readings"></div>
-<div class="compare"><div class="legend"><b>Test sur sujet exclu</b><select id="display" aria-label="Sortie du modèle"><option value="0">Modèle brut</option><option value="2">Avec lissage</option></select></div>
-<div class="legend">Avant <strong id="old"></strong> Après <strong id="new"></strong>
-<button id="focus">Revoir un N2</button></div></div></section>
-<aside><nav><h2>Épisodes détectés</h2><select id="filter" aria-label="Filtrer les épisodes"></select></nav>
-<div id="events"></div><p class="legend">Sélectionnez un épisode pour revoir la seconde qui précède son début.</p></aside></div>
-<section class="timeline"><div class="legend"><h2>Ouverture des yeux</h2><b style="color:#007c79">EAR</b><b style="color:#8a4917" id="limit"></b><span>Cliquez sur la courbe pour vous déplacer.</span></div>
-<canvas aria-label="EAR, seuil personnel, puis niveaux d’alerte dans le temps"></canvas>
-<div class="legend"><span>Alertes du moteur de règles</span><span>Gris · aucune &nbsp; / &nbsp; Jaune · N1 &nbsp; / &nbsp; Orange · N2 &nbsp; / &nbsp; Rouge · N3</span></div></section>
-<section class="timeline" id="comparative"><div class="legend"><h2>Comparaison avant et après</h2><a href="comparaison_n2/avant_apres.csv">Métriques CSV</a></div>
-<p class="legend">Les prédictions sont calculées sans entraîner le modèle sur la personne affichée. Les niveaux de référence sont générés par les règles du prototype.</p>
-<a href="07_matrices_n2.png"><img style="width:100%" src="07_matrices_n2.png" alt="Matrices de confusion avant et après, sortie brute"></a></section>
-<footer>Prototype expérimental. Les événements sont calculés automatiquement. Le taux sur 30 s exclut les interruptions du suivi. &nbsp; <a href="synthese.csv">Synthèse CSV</a> &nbsp; <a href="validation.csv">Validation par sujet</a></footer>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigie · Vigilance du conducteur</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 38' fill='none' stroke='%23007c70' stroke-width='4'%3E%3Cpath d='M3 19Q22 -8 41 19Q22 46 3 19Z'/%3E%3Ccircle cx='22' cy='19' r='6.5'/%3E%3C/svg%3E">
+<style>/*dashboard.css*/</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <div class="brand"><svg viewBox="0 0 44 38" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19Q22 -8 41 19Q22 46 3 19Z"/><circle cx="22" cy="19" r="6.5"/><path d="M22 19L33 8"/></svg>Vigie</div>
+  <nav aria-label="Vues principales">
+    <a href="#direct" data-icon="camera">Direct</a>
+    <a href="#relecture" data-icon="replay">Relecture</a>
+    <a href="#evaluation" data-icon="chart">Évaluation</a>
+  </nav>
+  <div class="tools"><span id="local"><i></i>Mode local</span><button class="square" id="full" data-icon="full" aria-label="Plein écran" title="Plein écran"></button></div>
+</div></header>
+<main class="wrap">
+  <div class="heading"><h1 id="title">Relecture des alertes</h1>
+    <div class="actions" id="replayActions">
+      <label class="select" data-icon="film"><select id="choice" aria-label="Séquence vidéo"></select></label>
+      <button id="focus" data-icon="replay">Revoir un N2</button>
+      <button id="library" data-icon="folder" hidden>Bibliothèque <span id="libraryCount">0</span></button>
+      <button id="import" class="primary" data-icon="upload">Importer une vidéo</button>
+      <input id="file" type="file" accept=".mp4,.mov,.m4v,.avi,.mkv,.webm" hidden>
+    </div>
+    <div class="actions" id="liveActions" hidden>
+      <button id="last" data-icon="replay" hidden>Dernière session</button>
+      <button id="sound" data-icon="mute" aria-pressed="false">Son coupé</button>
+      <button id="reset" data-icon="reset" disabled>Recalibrer</button>
+      <button id="start" class="primary" data-icon="camera">Démarrer</button>
+    </div>
+    <div class="actions" id="evalActions" hidden>
+      <a class="btn" id="baselinePDF" href="../output/pdf/Evaluation_somnolence.pdf" target="_blank" data-icon="file">Rapport initial</a>
+      <button class="primary" id="reviewPDF" data-icon="download" hidden>Rapport PDF de soutenance</button>
+    </div>
+  </div>
+  <div id="feedback" role="status" hidden><span id="message"></span><progress id="progress" max="100"></progress><button id="cancel">Annuler</button></div>
+  <p id="libraryWarning" role="alert" hidden></p>
+  <p id="sessionLoading" role="status" hidden></p>
+  <dialog id="libraryDialog" aria-labelledby="libraryTitle">
+    <div class="spread"><h2 id="libraryTitle" data-icon="folder">Bibliothèque locale</h2><button id="closeLibrary">Fermer</button></div>
+    <p>Sur ce poste dans <code>data/vigie/</code> · Vidéos muettes, mesures et annotations.</p>
+    <div id="libraryItems"></div>
+  </dialog>
+  <div id="monitor">
+    <section id="session" class="spread" hidden>
+      <div><h2 id="sessionTitle">Session enregistrée</h2><p id="summary"></p><p id="saveState" role="status"></p></div>
+      <div class="actions">
+        <button id="saveSession" class="primary" data-icon="save">Sauvegarder</button>
+        <a id="mp4" download="Vigie.mp4" class="btn" data-icon="download">Vidéo MP4</a>
+        <a id="archive" download="Vigie.zip" class="btn" data-icon="download">Vidéo, mesures et graphes · ZIP</a>
+      </div>
+    </section>
+    <div class="grid">
+      <section class="feed">
+        <div id="stage">
+          <video muted playsinline preload="auto" aria-label="Séquence du conducteur"></video>
+          <img id="webcam" alt="Retour de la webcam" hidden>
+          <div id="empty" hidden><span data-icon="camera"></span><b id="notice">Webcam en veille</b><span id="hint"></span></div>
+          <div class="overlay"><span id="badge"></span><span id="fps"></span></div>
+          <div id="zoom" hidden><canvas id="eyes" width="480" height="160"></canvas><span>Zoom sur les yeux</span></div>
+          <div id="controls">
+            <input id="scrub" type="range" aria-label="Position de la vidéo" min="0" max="100" step=".01" value="0">
+            <div class="player">
+              <button id="play" data-icon="play" aria-label="Lecture" title="Lecture ou pause"></button>
+              <button id="back" data-icon="back" aria-label="Reculer de 5 secondes" title="Reculer de 5 secondes"></button>
+              <button id="next" data-icon="next" aria-label="Avancer de 5 secondes" title="Avancer de 5 secondes"></button>
+              <span id="clock"></span>
+              <select id="rate" aria-label="Vitesse de lecture"><option value=".5">0,5×</option><option selected value="1">1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select>
+              <button id="mesh" data-icon="scan" aria-label="Afficher les repères du visage" title="Repères automatiques" aria-pressed="false"></button>
+              <button id="loupe" data-icon="eye" aria-label="Zoom sur les yeux" title="Zoom sur les yeux" aria-pressed="true" hidden></button>
+              <button id="expand" data-icon="full" aria-label="Vidéo plein écran" title="Agrandir la vidéo"></button>
+            </div>
+          </div>
+        </div>
+        <div id="metrics"></div>
+        <p id="recordingNote" hidden>Enregistrement local sans son. Cliquez sur Arrêter pour relire et télécharger la session.</p>
+      </section>
+      <section class="journal">
+        <div class="journalHead">
+          <button id="journalTab" data-icon="history" aria-pressed="true">Journal <span id="count"></span></button>
+          <button id="annotate" data-icon="edit" aria-pressed="false">Annoter</button>
+        </div>
+        <div id="filters" class="actions">
+          <select id="filter" aria-label="Type d’événement"><option value="alerts">Alertes</option><option value="all">Tous les gestes</option><option value="longue">Fermetures ≥ 1 s</option><option value="clignement">Clignements</option><option value="lent">Clignements lents</option><option value="baillement">Bâillements</option><option value="hochement">Hochements</option></select>
+          <select id="levelFilter" aria-label="Niveau d’alerte"><option value="">Tous les niveaux</option><option value="1">N1 · Vigilance</option><option value="2">N2 · Alerte</option><option value="3">N3 · Danger</option></select>
+        </div>
+        <div id="events"></div>
+        <div id="editor" hidden>
+          <div id="gestureTypes" role="group" aria-label="Geste à annoter">
+            <button data-type="closed" data-icon="eye">Yeux</button>
+            <button data-type="yawn" data-icon="mouth">Bâillement</button>
+            <button data-type="nod" data-icon="angle">Hochement</button>
+          </div>
+          <div class="spread"><h2 id="gestureTitle"></h2><span id="reviewStatus"></span></div>
+          <p id="gestureHelp"></p>
+          <div id="stepper">
+            <button id="prevFrame" aria-label="Image précédente" title="Image précédente">−1 image</button>
+            <output id="stamp"></output>
+            <button id="nextFrame" aria-label="Image suivante" title="Image suivante">+1 image</button>
+          </div>
+          <form id="interval" novalidate>
+            <div class="bounds">
+              <div><button type="button" id="markStart">Marquer le début</button><input id="fromTime" type="number" step="0.001" min="0" placeholder="Début (s)" aria-label="Début en secondes"></div>
+              <div><button type="button" id="markEnd">Marquer la fin</button><input id="toTime" type="number" step="0.001" min="0" placeholder="Fin (s)" aria-label="Fin en secondes"></div>
+            </div>
+            <div class="actions"><button id="saveRange" class="primary">Ajouter la fermeture</button><button type="button" id="discardRange" hidden>Annuler</button></div>
+            <p id="reviewError" role="alert"></p>
+          </form>
+          <div id="ranges"></div>
+          <label id="reviewDone"><input type="checkbox" id="reviewed"><span id="reviewLabel"></span></label>
+        </div>
+      </section>
+    </div>
+    <section id="reviewReport" hidden>
+      <div class="spread"><h2 data-icon="chart">Évaluation par geste</h2>
+        <div class="actions"><button id="csvReview" data-icon="download">Annotations CSV</button><button id="jsonReview" data-icon="download">Résultats JSON</button></div>
+      </div>
+      <div id="reviewScores" aria-live="polite">
+        <table><thead><tr><th>Geste</th><th>Détectés / attendus</th><th>Manqués</th><th>Rappel</th><th>Fausses alertes</th><th>Fausses alertes / h</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="falseTimes"></div>
+      <p id="storageNotice"></p>
+      <details><summary>Comment les alertes sont-elles comptées ?</summary>
+        <p>Chaque apparition d’un geste dans le motif d’alerte compte une fois, même en cumul. Une montée de niveau ne double pas le compte. Deux gestes rapprochés peuvent produire un seul motif continu.</p>
+        <p>Une annotation explique un seul déclenchement du même type, début inclus et fin exclue. Les déclenchements restants sont des fausses alertes. Le taux horaire est extrapolé sur toute la vidéo, calibration et pertes de suivi comprises.</p>
+        <p>Le rappel porte sur les fermetures ≥ 1 s et sur tous les bâillements et hochements annotés. Une fermeture brève peut expliquer une alerte. Sans geste attendu, le rappel est indéfini (N/A).</p>
+      </details>
+    </section>
+    <section class="timeline">
+      <div class="spread"><h2 data-icon="pulse" id="curveTitle">Ouverture des yeux</h2>
+        <div class="legend"><span class="manual" hidden>Fermeture annotée</span><span class="left">Œil gauche</span><span class="right">Œil droit</span><span class="limit" id="limit"></span></div>
+      </div>
+      <div class="plot"><canvas id="chart" tabindex="0" aria-label="Frise du ratio d’ouverture des yeux. Cliquez ou utilisez les flèches pour naviguer."></canvas><output id="tip" hidden></output></div>
+      <div class="spread bottom"><div class="legend levels"><span>N0 · Éveillé</span><span>N1 · Vigilance</span><span>N2 · Alerte</span><span>N3 · Danger</span></div><span id="help" data-icon="pointer">Cliquez sur la frise pour naviguer</span></div>
+    </section>
+    <section id="sessionReport" hidden>
+      <h2 data-icon="chart">Bilan de la séquence</h2>
+      <div id="sessionStats" class="stats"></div>
+      <div id="distribution"></div>
+      <p id="quality"></p>
+      <p>Le ZIP regroupe les mesures automatiques. Ouvrez « Annoter » pour évaluer les alertes et exporter séparément les annotations et les résultats.</p>
+    </section>
+    <section id="rf" class="spread">
+      <div><h2>Prédictions hors sujet</h2><p>Random Forest · Le conducteur affiché est exclu de l’entraînement.</p></div>
+      <div class="actions"><select id="display" aria-label="Sortie du modèle"><option value="0">Modèle brut</option><option value="2">Avec lissage</option></select><span>Avant <strong id="old"></strong></span><span>Après <strong id="new"></strong></span></div>
+    </section>
+  </div>
+  <div id="evaluation" hidden>
+    <div class="tabs" id="modes"><button data-view="reviews">Vidéos annotées</button><button data-view="rules">Alertes webcam</button><button data-view="dmd">DMD · 7 conducteurs</button><button data-view="ml">Random Forest</button></div>
+    <p id="pdfError" role="alert" hidden></p>
+    <div id="report"></div>
+  </div>
 </main>
-<script>
-const data=/*DATA*/, $=s=>document.querySelector(s), video=$('video'), choice=$('#choice'), filter=$('#filter'), canvas=$('canvas'),ctx=canvas.getContext('2d')
-const kinds={all:"Tous",longue:"Fermetures ≥ 1 s",lent:"Clignements lents",clignement:"Clignements",baillement:"Bâillements",hochement:"Hochements"}
-const names={longue:"Fermeture longue",lent:"Clignement lent",clignement:"Clignement",baillement:"Bâillement",hochement:"Hochement"}
-const fmt=(v,n=2)=>v==null?"—":v.toFixed(n).replace(".",",")
-let d
-data.forEach((v,i)=>choice.add(new Option(v.name,i)))
-Object.entries(kinds).forEach(([k,v])=>filter.add(new Option(v,k)))
-function list(){
- const box=$('#events')
- box.replaceChildren()
- for(const e of d.events.filter(e=>filter.value==="all"||e.type===filter.value)){
-  const button=document.createElement('button')
-  for(const value of [fmt(e.debut_s)+" s",names[e.type],e.duree_ms+" ms"]){
-   const span=document.createElement('span')
-   span.textContent=value
-   button.appendChild(span)
-  }
-  button.onclick=()=>{box.querySelector('.active')?.classList.remove('active');button.className='active';video.currentTime=Math.max(0,e.debut_s-1);video.play().catch(()=>{})}
-  box.appendChild(button)
- }
- if(!box.childElementCount)box.textContent="Aucun épisode de cette catégorie."
- box.scrollTop=0
-}
-function update(){
- const t=video.currentTime, rows=d.rows
- let lo=0,hi=rows.length
- while(lo<hi){let m=(lo+hi)>>1;if(rows[m][0]<=t)lo=m+1;else hi=m}
- const r=rows[lo-1]||[]
- $('#status').textContent=fmt(t)+" s   ·   "+(r.length?"N"+r[4]+"   ·   "+r[6]:"Calibration personnelle")
- const offset=7+Number($('#display').value)
- $('#old').textContent=r[offset]==null?"—":"N"+r[offset]
- $('#new').textContent=r[offset+1]==null?"—":"N"+r[offset+1]
- const vals=[["EAR",fmt(r[1],3)],["MAR",fmt(r[2])],["Baisse de tête",r[3]==null?"—":fmt(r[3],1)+"°"],["Sous le seuil · 30 s",r[5]==null?"—":fmt(r[5]*100,1)+" %"]]
- $('.readings').innerHTML=vals.map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')
- const w=canvas.clientWidth,scale=devicePixelRatio||1
- canvas.width=w*scale;canvas.height=142*scale;ctx.scale(scale,scale)
- const x=s=>s*w/d.seconds,y=e=>99-Math.min(e,.5)*180
- ctx.font="12px Segoe UI";ctx.fillStyle="#52667b"
- for(let i=0;i<d.seconds-2;i+=w>650?10:20){ctx.fillText(i+' s',x(i),139);ctx.fillRect(x(i),118,1,5)}
- ctx.fillStyle='#f2f6f8';ctx.fillRect(0,4,w,94)
- ctx.strokeStyle='#ad6321';ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(0,y(d.threshold));ctx.lineTo(w,y(d.threshold));ctx.stroke()
- ctx.setLineDash([]);ctx.strokeStyle='#007c79';ctx.lineWidth=1.5;ctx.beginPath()
- let gap=true
- for(const row of rows){
-  const a=x(row[0])
-  if(row[1]==null){gap=true;continue}
-  ctx.fillStyle=['#cedae2','#efc74c','#ed8433','#c43a3c'][row[4]]
-  ctx.fillRect(a,103,Math.max(1,w/rows.length+0.4),12)
-  if(gap)ctx.moveTo(a,y(row[1]));else ctx.lineTo(a,y(row[1]))
-  gap=false
- }
- ctx.stroke();ctx.fillStyle="#122c45";ctx.fillRect(x(t),1,2,120)
-}
-function select(){
- d=data[choice.value];video.src=d.src
- $('#limit').textContent='Seuil personnel  '+fmt(d.threshold,3)
- list();update()
-}
-canvas.onclick=e=>{video.currentTime=e.offsetX/canvas.clientWidth*d.seconds;update()}
-$('#display').onchange=update
-const example=data.findIndex(clip=>clip.rows.some(r=>r[4]===2 && r[10]===2))
-$('#focus').hidden=example<0
-$('#comparative').hidden=!data.some(clip=>clip.rows.some(r=>r[7]!=null && r[7]!==r[8]))
-$('#focus').onclick=()=>{
- choice.value=String(example)
- filter.value="all"
- select()
- const event=d.rows.find(r=>r[4]===2 && r[10]===2)
- video.pause()
- video.currentTime=event[0]+.005
- update()
-}
-choice.onchange=select;filter.onchange=list;video.ontimeupdate=update;window.onresize=update
-video.onerror=()=>{$('#status').textContent="Vidéo indisponible. Régénérez la démonstration avec python demo.py."}
-select()
-</script></html>
+<script>const dashboard=/*DATA*/;</script>
+<script>/*review.js*/</script>
+<script>/*dashboard.js*/</script>
+</body></html>

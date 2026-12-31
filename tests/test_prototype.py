@@ -34,6 +34,37 @@ class Prototype(unittest.TestCase):
         self.assertEqual(self.engine.update(sample(),400).level,0)
         self.assertEqual(len(self.engine.normal_blinks),1)
 
+    def webcam_engine(self):
+        cal = AutoCalibrator(webcam=True)
+        for t in range(0, 3001, 50):
+            ref = cal.update(sample(.3287), t)
+        self.assertAlmostEqual(ref.ear_threshold, .19722)
+        return DecisionEngine(ref)
+
+    def test_webcam_relaxed_eyes_and_brief_blinks(self):
+        engine = self.webcam_engine()
+        for t in range(0, 8000, 50):
+            out = engine.update(sample(.231), t)
+            self.assertFalse(out.eye_closed)
+            self.assertEqual(out.level, 0)
+        for duration in (150, 477, 514, 799):
+            start = t + 50
+            for t in range(start, start + duration, 40):
+                self.assertEqual(engine.update(sample(.03), t).level, 0)
+            t = start + duration
+            out = engine.update(sample(.2383), t)
+            self.assertFalse(out.eye_closed)
+            self.assertEqual(out.level, 0)
+        self.assertEqual(engine.stats.max_level, 0)
+
+    def test_webcam_sustained_closure_and_recovery(self):
+        engine = self.webcam_engine()
+        levels = [engine.update(sample(.03), t).level for t in range(0, 2100, 100)]
+        self.assertEqual([levels[i] for i in (7, 8, 10, 20)], [0, 1, 2, 3])
+        self.assertFalse(engine.update(sample(.231), 2100).eye_closed)
+        self.assertEqual(engine.update(sample(.231), 2200).level, 0)
+        self.assertEqual(engine.update(sample(.03), 2300).level, 0)
+
     def test_progression(self):
         levels = [self.engine.update(sample(.10),t).level for t in range(0,2100,100)]
         self.assertEqual([levels[k] for k in (4,5,10,20)],[0,1,2,3])

@@ -8,7 +8,7 @@ un niveau d'alerte progressif de 0 a 3 (R4, R7, R8, R10).
 
 Principes :
 - un clignement normal dure 100-400 ms et ne declenche aucune alerte ;
-- une fermeture de 0,4 a 1 s est un signe modere (niveau 1) ;
+- le niveau 1 oculaire commence a 401 ms en video, 800 ms en webcam ;
 - une fermeture de 1 a 2 s est une somnolence averee (niveau 2) ;
 - une fermeture > 2 s ou le cumul de deux signes proches declenche le
   niveau 3 (danger critique) ;
@@ -131,6 +131,9 @@ class DecisionEngine:
     def __init__(self, calibration: CalibrationResult) -> None:
         self.calibration = calibration
         self.ear_threshold = calibration.ear_threshold
+        self.eye_alert_ms = (
+            config.WEBCAM_EYE_ALERT_MS if calibration.webcam else config.SLOW_BLINK_MIN_MS
+        )
         self.pitch_reference = calibration.pitch_reference
         self.yaw_reference = calibration.yaw_reference
         self.stats = EngineStats()
@@ -215,7 +218,7 @@ class DecisionEngine:
             self._eye_min_ear = min(self._eye_min_ear, metrics.ear)
             closed_ms = max(0.0, now - self._eye_start_ms)
 
-            if closed_ms >= config.SLOW_BLINK_MIN_MS:
+            if closed_ms >= self.eye_alert_ms:
                 self._touch_sign("eye", now, 1)
             if closed_ms >= config.PROLONGED_CLOSURE_MS:
                 self._touch_sign("eye", now, 2)
@@ -267,7 +270,7 @@ class DecisionEngine:
         if frames < config.CLOSURE_NOISE_MIN_FRAMES or duration_ms < config.BLINK_MIN_MS:
             return []
 
-        if duration_ms <= config.BLINK_MAX_MS:
+        if duration_ms < self.eye_alert_ms:
             episode = Episode("eye", start_ms, end_ms, duration_ms, frames, 0, min_ear)
             self.stats.normal_blinks.append(episode)
             return [EngineEvent(
@@ -474,7 +477,7 @@ class DecisionEngine:
                 active["eye"] = 3
             elif closed_ms >= config.PROLONGED_CLOSURE_MS:
                 active["eye"] = 2
-            elif closed_ms >= config.SLOW_BLINK_MIN_MS:
+            elif closed_ms >= self.eye_alert_ms:
                 active["eye"] = 1
 
         if self._yawn_confirmed:
@@ -484,6 +487,9 @@ class DecisionEngine:
 
         recent: dict[str, int] = {}
         for kind, last_ms in self._last_sign_seen.items():
+            # En direct, ne pas reemettre une alerte oculaire apres reouverture.
+            if self.calibration.webcam and kind == "eye" and kind not in active:
+                continue
             if now - last_ms <= config.SIGN_MEMORY_MS:
                 recent[kind] = max(active.get(kind, 0), self._last_sign_level.get(kind, 1))
         return active, recent
@@ -533,6 +539,8 @@ class DecisionEngine:
         hold = config.LEVEL_HOLD_MS.get(self.level, 1500)
         if self.level >= 3:
             hold = max(hold, config.LEVEL3_RECOVERY_MS)
+        if self.calibration.webcam and target == 0:
+            hold = config.WEBCAM_RECOVERY_MS
         last_evidence = self._last_evidence_ms if self._last_evidence_ms is not None else now
         if now - last_evidence >= hold:
             self.level = target

@@ -165,7 +165,7 @@ def process_source(
             writer = None
 
     detector = DrowsinessDetector()
-    calibrator = AutoCalibrator()
+    calibrator = AutoCalibrator(webcam=is_live and strategy == "baseline")
     engine: Optional[DecisionEngine] = None
     calibration: Optional[CalibrationResult] = None
     alert = AlertManager(sound_enabled=sound_enabled)
