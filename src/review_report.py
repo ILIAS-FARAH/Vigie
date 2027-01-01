@@ -1,4 +1,5 @@
-"""Rapport de soutenance Vigie, produit en mémoire à partir des seuls décomptes."""
+"""Rapport de soutenance Fay9, produit en mémoire à partir des seuls décomptes."""
+from pathlib import Path
 from datetime import date
 from io import BytesIO
 from typing import Literal
@@ -43,8 +44,8 @@ def render_report(videos: list[VideoReview]) -> bytes:
         raise ValueError("Décomptes de revue invalides.")
     stream = BytesIO()
     pdf = Canvas(stream, pagesize=A4)
-    pdf.setTitle("Vigie | Évaluation des alertes par geste")
-    pdf.setAuthor("Vigie - Projet de fin d'année")
+    pdf.setTitle("Fay9 | Évaluation des alertes par geste")
+    pdf.setAuthor("Fay9 - Projet de fin d'année")
     width, height = A4
     left, right = 38, width - 38
     per_page = 6
@@ -68,7 +69,8 @@ def render_report(videos: list[VideoReview]) -> bytes:
 
     def header(page, title, subtitle):
         block(0, 0, width, 6, GREEN)
-        text(left, 42, "Vigie", 20, GREEN, True)
+        pdf.drawImage(str(Path(__file__).with_name("fay9.png")), left, height - 49, 35, 29, mask="auto")
+        text(left + 41, 42, "Fay9", 20, GREEN, True)
         text(right, 40, "PFA    /    VIGILANCE DU CONDUCTEUR", 9, MUTED, True, "right")
         text(left, 87, title, 24, INK, True)
         text(left, 108, subtitle, 10, MUTED)

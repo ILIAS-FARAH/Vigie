@@ -1,4 +1,4 @@
-# PFA — Détection de la somnolence du conducteur en temps réel
+# Fay9 — Détection de la somnolence du conducteur en temps réel
 ### Système d'alerte progressif à 3 niveaux — CPU uniquement
 
 Le [guide DMD s5](DMD.md) décrit la branche expérimentale PyTorch pour classer les yeux ouverts ou fermés, ses commandes PowerShell, ses splits par conducteur et son exécution GPU sur Colab. Cette branche est indépendante des alertes temporelles ci-dessous.
@@ -11,7 +11,7 @@ Le projet est conçu pour fonctionner **sans GPU**, sur un ordinateur portable s
 
 ## Démonstration et résultats
 
-Double-cliquer sur [lancer_dashboard.bat](lancer_dashboard.bat) pour ouvrir **Vigie** sur [127.0.0.1:8765](http://127.0.0.1:8765/). Le serveur utilise le Python de `.venv` lorsqu'il existe. Fermer la console ou taper Ctrl+C pour l'arrêter.
+Double-cliquer sur [lancer_dashboard.bat](lancer_dashboard.bat) pour ouvrir **Fay9** sur [127.0.0.1:8765](http://127.0.0.1:8765/). Le serveur utilise le Python de `.venv` lorsqu'il existe. Fermer la console ou taper Ctrl+C pour l'arrêter.
 
 - **Direct** · Démarrer la webcam, garder la tête droite et les yeux naturellement ouverts pendant la calibration. Le son s'active à la demande. L'onglet utilise les règles webcam, avec un seuil de 60 % de l'EAR de référence et un premier avertissement oculaire à 800 ms. **Arrêter** ouvre la relecture de la capture locale. Une recalibration conserve le temps écoulé depuis le début.
 - **Relecture** · Choisir une séquence puis cliquer sur une alerte ou sur la frise. **Revoir un N2** positionne le lecteur sur un cas de niveau 2. Le bouton d'annotations commute entre la vidéo source et la copie annotée. Les mesures et les événements proviennent du profil vidéo initial.
@@ -27,7 +27,7 @@ Le serveur local produit le PDF en mémoire à partir des noms, durées, profils
 2. Les annotations ajoutées, modifiées, supprimées ou validées ensuite sont enregistrées automatiquement pour cette session. Terminer la saisie d’un intervalle avant de fermer. En cas de conflit entre deux onglets, exporter les changements en CSV avant de recharger la version sur disque.
 3. Relancer `lancer_dashboard.bat` et ouvrir **Relecture → Bibliothèque**. Le lecteur retrouve la vidéo et les mesures sans nouvelle analyse. Les gestes validés alimentent les graphes et le PDF même avant de rouvrir la vidéo.
 
-Chaque dossier `data/vigie/<identifiant>/` contient le MP4 muet analysé, les mesures horodatées et le bilan automatique dans `session.json`, les annotations et leur statut dans `library.json`. Les métriques par geste sont recalculées à partir de ces données. Ce stockage local exclu de Git contient des images de visage. Pour déplacer la bibliothèque, copier le dossier complet après avoir fermé le serveur. Les sessions sans sauvegarde restent temporaires.
+Chaque dossier `data/fay9/<identifiant>/` contient le MP4 muet analysé, les mesures horodatées et le bilan automatique dans `session.json`, les annotations et leur statut dans `library.json`. Les métriques par geste sont recalculées à partir de ces données. Ce stockage local exclu de Git contient des images de visage. Pour déplacer la bibliothèque, copier le dossier complet après avoir fermé le serveur. Les sessions sans sauvegarde restent temporaires.
 
 Dans **Relecture**, utiliser **Importer une vidéo** pour analyser un MP4, MOV, AVI, MKV ou WebM local avec les règles webcam. Prévoir au départ au moins trois secondes de visage visible, yeux ouverts. Le lecteur des sessions et imports se met en pause à l’instant cliqué dans le journal. Le bouton œil active le zoom quand les yeux sont localisés, y compris sur les quatre séquences historiques. La première reconstruction avec `python demo.py` calcule leurs cadres par image dans `evaluation/videos/*.eyes.json`.
 

@@ -1,4 +1,4 @@
-"""Enregistrement horodaté et analyse locale des séquences de Vigie."""
+"""Enregistrement horodaté et analyse locale des séquences de Fay9."""
 import csv
 from fractions import Fraction
 import json
@@ -216,7 +216,7 @@ def export_bundle(folder: Path) -> Path:
         fig = Figure(figsize=(12, 7), dpi=145, layout="constrained")
         FigureCanvasAgg(fig)
         eye, mouth, level = fig.subplots(3, 1, sharex=True)
-        fig.suptitle("Vigie · Analyse de la vigilance", fontsize=17, fontweight="bold")
+        fig.suptitle("Fay9 · Analyse de la vigilance", fontsize=17, fontweight="bold")
         for axis in (eye,mouth,level):
             axis.grid(alpha=.2)
             axis.set_xlim(0,data["seconds"])

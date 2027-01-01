@@ -1,4 +1,4 @@
-"""Sauvegarde et rechargement de Vigie en répertoire isolé."""
+"""Sauvegarde et rechargement de Fay9 en répertoire isolé."""
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory

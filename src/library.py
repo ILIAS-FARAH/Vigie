@@ -1,4 +1,4 @@
-"""Bibliothèque locale de Vigie. Seule une sauvegarde explicite conserve le MP4."""
+"""Bibliothèque locale de Fay9. Seule une sauvegarde explicite conserve le MP4."""
 import json
 import logging
 import math

@@ -25,11 +25,14 @@ from src.review_report import VideoReview, render_report
 
 
 ROOT = config.BASE_DIR / "evaluation"
-LIBRARY = config.DATA_DIR / "vigie"
+LIBRARY = config.DATA_DIR / "fay9"
+previous_library = config.DATA_DIR / "vigie"
+if previous_library.is_dir() and not LIBRARY.exists():
+    LIBRARY = previous_library
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 camera_lock = asyncio.Lock()
-storage = tempfile.TemporaryDirectory(prefix="vigie-", ignore_cleanup_errors=True)
+storage = tempfile.TemporaryDirectory(prefix="fay9-", ignore_cleanup_errors=True)
 
 
 def new_folder():
@@ -130,7 +133,7 @@ def review_report(request: Request, videos: list[VideoReview]):
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     return Response(content, media_type="application/pdf", headers={
-        "Content-Disposition": 'attachment; filename="Vigie-evaluation-annotations.pdf"',
+        "Content-Disposition": 'attachment; filename="Fay9-evaluation-annotations.pdf"',
         "Cache-Control": "no-store",
     })
 

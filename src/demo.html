@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="fr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vigie · Vigilance du conducteur</title>
+<title>Fay9 · Vigilance du conducteur</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 38' fill='none' stroke='%23007c70' stroke-width='4'%3E%3Cpath d='M3 19Q22 -8 41 19Q22 46 3 19Z'/%3E%3Ccircle cx='22' cy='19' r='6.5'/%3E%3C/svg%3E">
 <style>/*dashboard.css*/</style>
 </head>
 <body>
 <header><div class="wrap top">
-  <div class="brand"><svg viewBox="0 0 44 38" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19Q22 -8 41 19Q22 46 3 19Z"/><circle cx="22" cy="19" r="6.5"/><path d="M22 19L33 8"/></svg>Vigie</div>
+  <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 52" fill="none"><path d="M4 26Q32 -10 60 26Q49 40 36 43" stroke="#007c70" stroke-width="5" stroke-linecap="round"/><path d="M4 26Q12 37 22 41" stroke="#007c70" stroke-width="5" stroke-linecap="round"/><path d="M42 25a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM42 25Q42 39 27 48" stroke="#142b42" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="25" r="4" fill="#007c70"/></svg>Fay9</div>
   <nav aria-label="Vues principales">
     <a href="#direct" data-icon="camera">Direct</a>
     <a href="#relecture" data-icon="replay">Relecture</a>
@@ -40,7 +40,7 @@
   <p id="sessionLoading" role="status" hidden></p>
   <dialog id="libraryDialog" aria-labelledby="libraryTitle">
     <div class="spread"><h2 id="libraryTitle" data-icon="folder">Bibliothèque locale</h2><button id="closeLibrary">Fermer</button></div>
-    <p>Sur ce poste dans <code>data/vigie/</code> · Vidéos muettes, mesures et annotations.</p>
+    <p>Sur ce poste dans <code>data/fay9/</code> · Vidéos muettes, mesures et annotations.</p>
     <div id="libraryItems"></div>
   </dialog>
   <div id="monitor">
@@ -48,8 +48,8 @@
       <div><h2 id="sessionTitle">Session enregistrée</h2><p id="summary"></p><p id="saveState" role="status"></p></div>
       <div class="actions">
         <button id="saveSession" class="primary" data-icon="save">Sauvegarder</button>
-        <a id="mp4" download="Vigie.mp4" class="btn" data-icon="download">Vidéo MP4</a>
-        <a id="archive" download="Vigie.zip" class="btn" data-icon="download">Vidéo, mesures et graphes · ZIP</a>
+        <a id="mp4" download="Fay9.mp4" class="btn" data-icon="download">Vidéo MP4</a>
+        <a id="archive" download="Fay9.zip" class="btn" data-icon="download">Vidéo, mesures et graphes · ZIP</a>
       </div>
     </section>
     <div class="grid">

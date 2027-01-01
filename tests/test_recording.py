@@ -1,4 +1,4 @@
-"""Régressions du lecteur Vigie, sans ouvrir la webcam."""
+"""Régressions du lecteur Fay9, sans ouvrir la webcam."""
 import csv
 from io import StringIO
 import json

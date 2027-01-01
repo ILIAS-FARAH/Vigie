@@ -383,7 +383,7 @@ function showSession(){
     (s.starts===1?' début d’alerte':' débuts d’alerte')+' · Suivi '+fmt(s.tracking_pct,1)+' %';
   $('#mp4').href=clip.src;
   $('#archive').href='/sessions/'+clip.id+'/bilan.zip';
-  const stem='Vigie-'+clip.id.slice(0,8);
+  const stem='Fay9-'+clip.id.slice(0,8);
   $('#mp4').download=stem+'.mp4';
   $('#archive').download=stem+'.zip';
   $('#help').textContent='Cliquez sur une alerte pour figer le visage au déclenchement.';
@@ -418,8 +418,8 @@ function addSession(data,name,recorded,restore=false){
   if(!restore&&view==='evaluation'&&!$('#reviewPDF').hidden)reviewEvaluation();
   if(!restore){
     try{
-      const saved=JSON.parse(sessionStorage.getItem('vigie')||'[]');
-      sessionStorage.setItem('vigie',JSON.stringify([...saved,{id:data.id,name,recorded}]));
+      const saved=JSON.parse((sessionStorage.getItem('fay9') ?? sessionStorage.getItem('vigie'))||'[]');
+      sessionStorage.setItem('fay9',JSON.stringify([...saved,{id:data.id,name,recorded}]));
     }catch{/* Le navigateur peut désactiver le stockage de session. */}
     if(view==='relecture'||(recorded&&view==='direct'))openSession(index);
   }
@@ -504,8 +504,9 @@ async function persistSession(item){
     }
     try{
       sessionStorage.removeItem(reviewKey(item));
-      const temp=JSON.parse(sessionStorage.getItem('vigie')||'[]');
-      sessionStorage.setItem('vigie',JSON.stringify(temp.filter(d=>d.id!==item.id)));
+      sessionStorage.removeItem(reviewKey(item).replace(/^fay9:/,'vigie:'));
+      const temp=JSON.parse((sessionStorage.getItem('fay9') ?? sessionStorage.getItem('vigie'))||'[]');
+      sessionStorage.setItem('fay9',JSON.stringify(temp.filter(d=>d.id!==item.id)));
     }catch{/* La bibliothèque sur disque fait autorité. */}
   }catch(err){
     item.saveError='Modifications non sauvegardées. '+(err.name==='TypeError'?'Vérifiez le serveur local.':err.message);
@@ -534,7 +535,7 @@ async function restoreSessions(){
   }catch{libraryWarning('Bibliothèque indisponible. Vérifiez le serveur local puis actualisez la page.')}
   updateLibrary();
   let saved;
-  try{saved=JSON.parse(sessionStorage.getItem('vigie')||'[]')}catch{return}
+  try{saved=JSON.parse((sessionStorage.getItem('fay9') ?? sessionStorage.getItem('vigie'))||'[]')}catch{return}
   for(const entry of saved){
     if(!/^[a-f0-9]{32}$/.test(entry.id)||clips.some(d=>d.id===entry.id))continue;
     try{
@@ -782,7 +783,7 @@ $('#reviewPDF').onclick=async()=>{
     if(!response.ok)throw Error();
     const link=document.createElement('a');
     link.href=URL.createObjectURL(await response.blob());
-    link.download='Vigie-evaluation-annotations.pdf';
+    link.download='Fay9-evaluation-annotations.pdf';
     link.click();
     setTimeout(()=>URL.revokeObjectURL(link.href),10000);
   }catch{
@@ -849,7 +850,7 @@ const gestures={
 let gesture='closed';
 const currentReview=()=>clip.reviews[gesture];
 let editIndex=-1;
-const reviewKey=(d=clip)=> 'vigie:review:'+(d.id||d.filename+':'+d.seconds);
+const reviewKey=(d=clip)=> 'fay9:review:'+(d.id||d.filename+':'+d.seconds);
 const reviewStorage=(d=clip)=>d.id?sessionStorage:localStorage;
 function reviewMode(open){
   $('#editor').hidden=$('#reviewReport').hidden=!open;
@@ -866,7 +867,7 @@ function ensureReview(d){
   if(!d.reviews){
     d.startsByType=alertStarts(d.rows);
     try{
-      const saved=JSON.parse(reviewStorage(d).getItem(reviewKey(d)));
+      const saved=JSON.parse((reviewStorage(d).getItem(reviewKey(d)) ?? reviewStorage(d).getItem(reviewKey(d).replace(/^fay9:/,'vigie:'))));
       d.reviews=readReviews(saved,d.seconds);
     }catch{d.storageError=true;d.reviews=readReviews(null,d.seconds)}
   }

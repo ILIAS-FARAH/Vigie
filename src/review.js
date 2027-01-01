@@ -15,7 +15,7 @@ function checkRanges(ranges, seconds){
 
 const gestureTypes=['closed','yawn','nod'];
 function readReviews(saved,seconds){
-  // Ancien format de Vigie, limité aux yeux.
+  // Ancien format de Fay9, limité aux yeux.
   const source=saved?.ranges?{closed:saved}:saved;
   const result={};
   for(const type of gestureTypes){
